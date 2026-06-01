@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFAITH Engine - The Net (A1)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400;1,600&family=Cinzel:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            /* Sea of Galilee Morning Aesthetic */
+            background: radial-gradient(circle at center, #0c2c4d 0%, #061524 60%, #02060a 100%);
+            color: #f4f4f5; 
+            overflow: hidden; 
+            margin: 0; height: 100vh; width: 100vw;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Classic Fonts */
+        .font-serif-classic { font-family: 'Playfair Display', serif; }
+        .font-sans-ui { font-family: 'Inter', sans-serif; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+
+        /* Water Texture */
+        .water-texture {
+            position: absolute; inset: 0;
+            background-image: url("https://www.transparenttextures.com/patterns/black-scales.png"),
+                              url("https://www.transparenttextures.com/patterns/stardust.png");
+            opacity: 0.15; mix-blend-mode: color-dodge; pointer-events: none; z-index: 0;
+            animation: drift 100s linear infinite;
+        }
+        @keyframes drift { 0% { background-position: 0 0; } 100% { background-position: 1000px 1000px; } }
+
+        /* Morning Sun Glow */
+        .sun-glow {
+            position: absolute; top: -10%; left: 50%; transform: translateX(-50%);
+            width: 100vw; height: 80vw; border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.12) 0%, rgba(12, 44, 77, 0.05) 40%, transparent 70%);
+            pointer-events: none; z-index: 0; animation: pulseGlow 8s infinite alternate ease-in-out;
+        }
+        @keyframes pulseGlow { 0% { opacity: 0.7; transform: translateX(-50%) scale(0.9); } 100% { opacity: 1.1; transform: translateX(-50%) scale(1.1); } }
+
+        /* Architectural Framework */
+        .gold-foil-frame { position: fixed; inset: 15px 25px; pointer-events: none; z-index: 49; border: 1px solid rgba(212, 175, 55, 0.2); outline: 1px dashed rgba(212, 175, 55, 0.1); outline-offset: -5px; }
+        .gilded-edges { position: fixed; top: 0; bottom: 0; width: 12px; pointer-events: none; z-index: 10; background: repeating-linear-gradient(to bottom, #8B6508 0px, #D4AF37 2px, #B8860B 4px, #FFD700 5px); box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
+        .gilded-edge-left { left: 0; border-right: 2px solid rgba(0,0,0,0.9); }
+        .gilded-edge-right { right: 0; border-left: 2px solid rgba(0,0,0,0.9); }
+        .bookmark-ribbon { position: fixed; top: -10px; right: 12%; width: 45px; height: 160px; z-index: 60; background: linear-gradient(to right, #02060a, #061524, #0c2c4d, #061524, #02060a); box-shadow: -5px 10px 20px rgba(0,0,0,0.8), inset 0 -10px 20px rgba(0,0,0,0.5); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%); pointer-events: none; transform: rotate(3deg); border-bottom: 2px solid rgba(212,175,55,0.5); }
+
+        /* UI Elements */
+        .safe-scroll-container { display: flex; flex-direction: column; height: 100%; overflow-y: auto; overflow-x: hidden; padding: 0 30px;}
+        .safe-scroll-container::-webkit-scrollbar { width: 6px; }
+        .safe-scroll-container::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.4); border-radius: 4px; }
+        .safe-scroll-content { margin: auto; width: 100%; padding: 4rem 1rem 8rem 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        .bible-card { background: linear-gradient(180deg, rgba(6, 21, 36, 0.95) 0%, rgba(2, 6, 10, 0.98) 100%); backdrop-filter: blur(20px); border: 2px solid #0c2c4d; box-shadow: 0 0 0 1px rgba(212,175,55,0.1), 0 0 0 4px rgba(2,6,10,0.8), 0 0 0 5px rgba(212,175,55,0.3), 0 30px 60px rgba(0,0,0,0.9); border-radius: 6px; position: relative; width: 100%; max-width: 1000px; padding: 3rem; }
+        .bible-card::before { content: ''; position: absolute; inset: 8px; border: 1px dashed rgba(212,175,55,0.2); pointer-events: none; }
+        
+        .btn-gold { background: linear-gradient(135deg, #FFDF73 0%, #D4AF37 40%, #996515 80%, #5c3c08 100%); color: #050505; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; border: 1px solid #FFED99; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3), inset 0 2px 5px rgba(255,255,255,0.5); transition: all 0.3s ease; border-radius: 3px; padding: 16px 36px; cursor: pointer; text-shadow: 0 1px 1px rgba(255,255,255,0.3); display: inline-flex; align-items: center; justify-content: center;}
+        .btn-gold:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.6); }
+
+        /* Story Chunk */
+        .reader-chunk { background: rgba(255,255,255,0.02); border-left: 4px solid #D4AF37; padding: 2rem; margin-bottom: 2rem; border-radius: 0 8px 8px 0; transition: all 0.5s; }
+        .reader-chunk:hover { background: rgba(212,175,55,0.05); }
+
+        /* Cast The Net Mechanic */
+        .sea-area { position: relative; width: 100%; max-width: 800px; height: 350px; background: linear-gradient(180deg, #0c2c4d 0%, #061524 100%); border: 2px solid #1a3c61; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 40px rgba(0,0,0,0.9); margin: 0 auto; }
+        .fish-swim { position: absolute; left: -100px; top: 40%; font-family: 'Playfair Display', serif; font-size: 2rem; color: #FFF; text-shadow: 0 2px 10px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 10px; white-space: nowrap; transition: left 0.5s linear; z-index: 10;}
+        .net-zone { position: absolute; right: 10%; top: 10%; bottom: 10%; width: 150px; border: 2px dashed rgba(212,175,55,0.5); border-radius: 8px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; z-index: 20; background: rgba(0,0,0,0.2);}
+        .verb-net { background: rgba(12, 44, 77, 0.9); border: 1px solid #D4AF37; color: #D4AF37; padding: 10px; width: 100%; text-align: center; font-weight: bold; cursor: pointer; border-radius: 4px; transition: all 0.2s; font-family: 'Inter', sans-serif;}
+        .verb-net:hover { background: #D4AF37; color: #000; }
+        .caught-fish { position: absolute; inset: 0; background: rgba(16, 185, 129, 0.3); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 30; }
+
+        /* Illuminated Manuscript (A1 Adaptado) */
+        .vocab-trigger { color: #D4AF37; border-bottom: 2px dashed rgba(212,175,55,0.4); cursor: pointer; transition: all 0.3s; position: relative; font-weight: bold; }
+        .vocab-trigger:hover { color: #fff; border-bottom-style: solid; text-shadow: 0 0 15px rgba(212,175,55,0.9); }
+        .davinci-sketch { background: #d4c4a8; background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png"); border: 2px solid #a89473; border-radius: 4px; padding: 2rem; margin-top: 1rem; box-shadow: inset 0 0 30px rgba(139,69,19,0.3), 0 15px 30px rgba(0,0,0,0.6); color: #4a3622; position: relative; overflow: hidden; display: flex; gap: 2rem; align-items: center; animation: slideDownFade 0.5s ease-out forwards; }
+        
+        /* Teacher Tools */
+        .side-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 500px; height: 100vh; background: rgba(2, 6, 10, 0.98); backdrop-filter: blur(20px); border-left: 2px solid #D4AF37; z-index: 100; transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(0,0,0,0.9); }
+        .side-panel.open { right: 0; }
+        .praise-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .praise-text { font-family: 'Playfair Display', serif; font-size: 5rem; color: #FFD700; text-shadow: 0 0 40px rgba(212,175,55,1), 0 0 80px rgba(212,175,55,0.6); animation: praiseFade 3s ease-out forwards; font-weight: 900; font-style: italic; }
+        
+        @keyframes praiseFade { 0% { opacity: 0; transform: scale(0.5); } 20% { opacity: 1; transform: scale(1.1); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); height: 0; padding: 0; } to { opacity: 1; transform: translateY(0); height: auto; } }
+    </style>
+</head>
+<body class="selection:bg-[#D4AF37]/30 selection:text-white">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const t = (obj, lang) => {
+            if (!obj) return '';
+            if (typeof obj === 'string') return obj;
+            return obj[lang] || obj['en'] || '';
+        };
+
+        const Icon = ({ name, size = 24, className = "" }) => <i className={`fa-solid fa-${name} ${className}`} style={{ fontSize: size }}></i>;
+        
+        const Divider = () => (
+            <div className="flex items-center justify-center w-full my-8 opacity-60">
+                <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent"></div>
+                <div className="mx-6 text-[#D4AF37] text-sm"><Icon name="anchor" size={14} /></div>
+                <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-[#D4AF37] to-transparent"></div>
+            </div>
+        );
+
+        const TeacherTools = ({ lang, toggleLang, isFs, toggleFs }) => {
+            const [open, setOpen] = useState(false);
+            const [praise, setPraise] = useState(false);
+
+            const triggerPraise = () => { setPraise(true); setTimeout(() => setPraise(false), 3000); };
+
+            return (
+                <React.Fragment>
+                    <div className="fixed top-6 right-6 z-[100] flex gap-3">
+                        <button onClick={toggleLang} className={`bg-black/80 border text-[#D4AF37] px-4 h-12 rounded transition-all font-bold text-xs uppercase tracking-widest backdrop-blur-md shadow-lg ${lang === 'pt' ? 'border-[#D4AF37] bg-[#D4AF37]/20 shadow-[0_0_15px_rgba(212,175,55,0.4)]' : 'border-[#D4AF37]/50 hover:bg-[#D4AF37]/10'}`}>
+                            <Icon name="globe" size={14} className="mr-2"/> {lang === 'en' ? 'PT' : 'EN'}
+                        </button>
+                        <button onClick={() => setOpen(!open)} className="bg-black/80 border border-[#D4AF37]/50 text-[#D4AF37] w-12 h-12 rounded hover:bg-[#D4AF37]/20 transition-all flex items-center justify-center backdrop-blur-md shadow-lg" title={lang === 'en' ? "Notes" : "Notas"}><Icon name="feather" size={18} /></button>
+                        <button onClick={triggerPraise} className="bg-black/80 border border-emerald-500/50 text-emerald-400 w-12 h-12 rounded hover:bg-emerald-500/20 transition-all flex items-center justify-center backdrop-blur-md shadow-lg" title={lang === 'en' ? "Praise" : "Elogio"}><Icon name="star" size={18} /></button>
+                        <button onClick={toggleFs} className="bg-black/80 border border-blue-500/50 text-blue-400 w-12 h-12 rounded hover:bg-blue-500/20 transition-all flex items-center justify-center backdrop-blur-md shadow-lg" title={lang === 'en' ? "Fullscreen" : "Tela Cheia"}><Icon name={isFs ? "compress" : "expand"} size={18} /></button>
+                    </div>
+
+                    <div className={`side-panel p-8 ${open ? 'open' : ''}`}>
+                        <div className="flex justify-between items-center mb-8 border-b border-zinc-800 pb-4">
+                            <h2 className="text-[#D4AF37] font-serif-classic text-2xl italic flex items-center gap-3"><Icon name="feather" size={20}/> Theological Notes</h2>
+                            <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-white"><Icon name="xmark" size={28}/></button>
+                        </div>
+                        <textarea className="flex-1 w-full bg-black/50 border border-zinc-800 rounded p-6 text-zinc-300 font-sans-ui text-lg leading-relaxed resize-none outline-none focus:border-[#D4AF37]" placeholder={lang === 'en' ? "Write notes..." : "Escreva as notas da aula..."}></textarea>
+                    </div>
+
+                    {praise && (
+                        <div className="praise-overlay">
+                            <div className="praise-text flex flex-col items-center">
+                                <Icon name="crown" size={100} className="mb-6 text-[#D4AF37]" />
+                                <span>{lang === 'en' ? "EXCELLENT!" : "EXCELENTE!"}</span>
+                            </div>
+                        </div>
+                    )}
+                </React.Fragment>
+            );
+        };
+
+        const CoverSlide = ({ s, lang, next }) => (
+            <div className="text-center animate-fadeIn flex flex-col items-center w-full max-w-4xl z-10">
+                <Icon name="anchor" size={60} className="text-[#D4AF37] mb-8 drop-shadow-[0_0_30px_rgba(212,175,55,1)]" />
+                <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.5em] text-xs uppercase mb-6 drop-shadow-md">WOLFAITH Engine</p>
+                <h1 className="text-5xl md:text-8xl font-serif-classic text-white mb-6 italic tracking-tight drop-shadow-[0_0_20px_rgba(0,0,0,1)]">{t(s.title, lang)}</h1>
+                <h2 className="text-xl md:text-2xl text-[#8ba8cc] font-sans-ui font-black mb-8 tracking-[0.3em] uppercase drop-shadow-md">{t(s.subtitle, lang)}</h2>
+                <Divider />
+                <div className="flex gap-4 text-xs font-bold text-zinc-300 uppercase tracking-widest mb-12 bg-[#02060a]/80 px-6 py-3 border border-[#D4AF37]/30 rounded backdrop-blur-md">
+                    <span>{s.level}</span> <span className="text-[#D4AF37]">|</span> <span>{s.grammar}</span>
+                </div>
+                <button onClick={next} className="btn-gold text-lg px-12 py-4"><Icon name="play" className="mr-3" /> {lang === 'en' ? 'Start Reading' : 'Começar Leitura'}</button>
+            </div>
+        );
+
+        const GuideSlide = ({ s, lang }) => (
+            <div className="bible-card text-left animate-fadeIn z-10 mx-auto">
+                <div className="flex items-center gap-4 mb-8 border-b-2 border-[#D4AF37]/30 pb-6">
+                    <Icon name="scroll" size={40} className="text-[#D4AF37]" />
+                    <h2 className="text-3xl font-serif-classic text-[#D4AF37]">{t(s.title, lang)}</h2>
+                </div>
+                <p className="text-zinc-200 font-sans-ui text-xl leading-relaxed">{t(s.content, lang)}</p>
+            </div>
+        );
+
+        const LexiconSlide = ({ s, lang }) => (
+            <div className="w-full max-w-5xl text-center animate-fadeIn z-10">
+                <h2 className="text-2xl font-sans-ui font-black mb-12 text-[#D4AF37] uppercase tracking-[0.3em] drop-shadow-md">{t(s.title, lang)}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {s.words.map((w, i) => (
+                        <div key={i} className="bible-card !p-8 flex flex-col items-center hover:-translate-y-2 transition-transform shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
+                            <div className="w-20 h-20 rounded-full bg-[#061524] border border-[#0c2c4d] flex items-center justify-center mb-6 shadow-inner">
+                                {w.emoji ? <span className="text-4xl drop-shadow-md">{w.emoji}</span> : <Icon name={w.icon} size={35} className="text-[#D4AF37]" />}
+                            </div>
+                            <p className="text-3xl font-serif-classic text-white mb-3">{w.word}</p>
+                            <p className="text-sm font-sans-ui text-[#8ba8cc] uppercase tracking-widest font-bold">{t(w.meaning, lang)}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const ReaderSlide = ({ s, lang }) => {
+            return (
+                <div className="w-full max-w-4xl mx-auto flex flex-col items-center z-10 animate-fadeIn text-center">
+                    <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-4">Easy Reader • Chapter {s.chapter}</p>
+                    <h2 className="text-4xl font-serif-classic italic text-white mb-10">{t(s.title, lang)}</h2>
+                    
+                    <div className="w-full text-left">
+                        {s.chunks.map((chunk, i) => (
+                            <div key={i} className="reader-chunk flex gap-6 items-center">
+                                <div className="w-4 h-4 rounded-full bg-[#D4AF37] opacity-50 flex-shrink-0 shadow-[0_0_10px_rgba(212,175,55,0.8)]"></div>
+                                <div>
+                                    <p className={`font-serif-classic text-3xl md:text-4xl leading-relaxed text-white transition-all ${lang === 'pt' ? 'mb-2' : ''}`}>{chunk.en}</p>
+                                    {lang === 'pt' && (
+                                        <p className="font-sans-ui text-lg text-[#D4AF37] uppercase tracking-widest font-bold opacity-90 animate-fadeIn">{chunk.pt}</p>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const GrammarSlide = ({ s, lang }) => (
+            <div className="bible-card text-center animate-fadeIn z-10 mx-auto">
+                <Icon name="puzzle-piece" size={50} className="text-[#D4AF37] mb-6 drop-shadow-md" />
+                <h2 className="text-3xl font-sans-ui font-black mb-4 text-white tracking-[0.2em] uppercase">{t(s.title, lang)}</h2>
+                <p className="text-zinc-400 mb-10 font-serif-classic italic text-xl">{t(s.subtitle, lang)}</p>
+                
+                <div className="grid md:grid-cols-2 gap-6 text-left max-w-3xl mx-auto">
+                    {s.rules.map((rule, idx) => (
+                        <div key={idx} className="bg-[#02060a] border border-[#0c2c4d] p-8 rounded shadow-inner">
+                            <p className="text-[#D4AF37] font-bold text-3xl mb-2 font-serif-classic">{rule.enPrefix} <span className="text-white">{rule.enVerb}</span></p>
+                            {lang === 'pt' && (
+                                <p className="text-zinc-500 text-xs uppercase tracking-widest mb-4 border-b border-zinc-800 pb-2 animate-fadeIn">{rule.ptTranslation}</p>
+                            )}
+                            <p className="text-xl text-white font-sans-ui mt-4">{rule.enExample}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const CastTheNetSlide = ({ s, lang, nextStep }) => {
+            const [fishPos, setFishPos] = useState(-50);
+            const [caught, setCaught] = useState(false);
+            const [errorMsg, setErrorMsg] = useState("");
+
+            useEffect(() => {
+                if (caught) return;
+                const interval = setInterval(() => {
+                    setFishPos(prev => {
+                        if (prev > 100) return -20; 
+                        return prev + 1;
+                    });
+                }, 50);
+                return () => clearInterval(interval);
+            }, [caught]);
+
+            const handleNetClick = (verb) => {
+                if (caught) return;
+                if (fishPos > 30 && fishPos < 80) {
+                    if (verb === s.correctVerb) {
+                        setCaught(true);
+                        setErrorMsg("");
+                        setTimeout(nextStep, 3000);
+                    } else {
+                        setErrorMsg(lang === 'en' ? "Wrong verb! Try again." : "Verbo errado! Tente de novo.");
+                    }
+                } else {
+                    setErrorMsg(lang === 'en' ? "Wait for the fish!" : "Espere pelo peixe!");
+                }
+            };
+
+            return (
+                <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center animate-fadeIn text-center z-10">
+                    <h2 className="text-2xl font-sans-ui font-black mb-4 text-[#D4AF37] uppercase tracking-[0.3em] drop-shadow-md">{t(s.title, lang)}</h2>
+                    <p className="text-zinc-300 font-serif-classic italic mb-2 text-xl">{t(s.instruction, lang)}</p>
+
+                    <div className="sea-area mt-8">
+                        <div className="water-texture"></div>
+                        
+                        {!caught ? (
+                            <div className="fish-swim" style={{ left: `${fishPos}%` }}>
+                                <Icon name="fish" size={40} className="text-[#8ba8cc]" />
+                                <span className="font-bold text-2xl">{s.subject}</span>
+                            </div>
+                        ) : (
+                            <div className="caught-fish animate-fadeIn">
+                                <div className="text-center">
+                                    <Icon name="check-circle" size={60} className="text-white mb-4" />
+                                    <p className="text-3xl font-serif-classic italic text-white drop-shadow-lg">
+                                        {s.subject} <span className="font-bold text-[#D4AF37]">{s.correctVerb}</span> {s.object}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        {!caught && (
+                            <div className="net-zone">
+                                <p className="text-[#D4AF37] text-xs font-bold uppercase tracking-widest bg-black/50 px-2 py-1 rounded">The Net</p>
+                                {s.verbs.map(v => (
+                                    <div key={v} onClick={() => handleNetClick(v)} className="verb-net">
+                                        {v}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <div className="h-12 mt-6">
+                        <p className="text-red-400 font-bold uppercase tracking-widest text-sm">{errorMsg}</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const IlluminatedText = ({ lang }) => {
+            const [isBookOpen, setIsBookOpen] = useState(false);
+            const [openKey, setOpenKey] = useState(null);
+
+            const verses = {
+                en: "Jesus says, '{Follow} me, and I will make you {fishers} of {men}.'",
+                pt: "Jesus diz, '{Follow} me, e eu farei de vós {fishers} de {men}.'"
+            };
+            
+            const glossary = {
+                "Follow": { 
+                    word: { en: "Follow", pt: "Vinde após" }, icon: "person-walking", title: { en: "Follow", pt: "Seguir" },
+                    en: "To walk behind someone.", pt: "Caminhar atrás de alguém.", 
+                    sketch: { en: "Jesus invites them to leave their boats and walk with Him.", pt: "Jesus convida-os a deixar os barcos e a caminhar com Ele." } 
+                },
+                "fishers": { 
+                    word: { en: "fishers", pt: "pescadores" }, icon: "fish", title: { en: "Fishers", pt: "Pescadores" },
+                    en: "People who catch fish.", pt: "Pessoas que apanham peixes.", 
+                    sketch: { en: "They know how to catch fish. Now, they will catch hearts.", pt: "Eles sabem apanhar peixes. Agora, vão apanhar corações." } 
+                },
+                "men": { 
+                    word: { en: "men", pt: "homens" }, icon: "users", title: { en: "Men", pt: "Homens" },
+                    en: "People in the world.", pt: "Pessoas no mundo.", 
+                    sketch: { en: "Their new job is to bring people to God's love.", pt: "O seu novo trabalho é trazer pessoas para o amor de Deus." } 
+                }
+            };
+
+            const renderVerse = () => {
+                let res = verses[lang];
+                Object.keys(glossary).forEach(key => {
+                    const displayWord = glossary[key].word[lang];
+                    res = res.replace(`{${key}}`, `<span class="vocab-trigger" data-key="${key}">${displayWord}</span>`);
+                });
+                return <div dangerouslySetInnerHTML={{ __html: res }} onClick={(e) => {
+                    if(e.target.classList.contains('vocab-trigger')) {
+                        const key = e.target.dataset.key;
+                        setOpenKey(openKey === key ? null : key);
+                    }
+                }} />;
+            };
+
+            return (
+                <div className="w-full flex justify-center animate-fadeIn z-10 mx-auto">
+                    {!isBookOpen ? (
+                        <div onClick={() => setIsBookOpen(true)} className="flex flex-col items-center justify-center cursor-pointer group mt-10">
+                            <div className="relative w-56 h-80 bg-[#061524] rounded-r-xl border-l-[12px] border-[#02060a] shadow-[25px_25px_40px_rgba(0,0,0,0.9),inset_-5px_0_20px_rgba(0,0,0,0.8)] flex flex-col items-center justify-center transition-all duration-700 group-hover:-translate-y-6 group-hover:shadow-[0_40px_60px_rgba(212,175,55,0.25)]">
+                                <div className="absolute right-0 top-2 bottom-2 w-3 bg-gradient-to-b from-[#D4AF37] via-[#FFF1C5] to-[#8B6508] rounded-r opacity-70"></div>
+                                <div className="absolute inset-2 border-2 border-[#D4AF37]/30 rounded-r-lg pointer-events-none"></div>
+                                <div className="absolute inset-4 border border-[#D4AF37]/10 rounded-r-md pointer-events-none"></div>
+                                <Icon name="cross" size={50} className="text-[#D4AF37] mb-8 drop-shadow-[0_0_15px_rgba(212,175,55,0.6)]" />
+                                <h3 className="font-serif-classic text-[#D4AF37] text-2xl uppercase tracking-[0.3em] font-black text-center px-4 drop-shadow-md">
+                                    {lang === 'en' ? "Holy Bible" : "Bíblia Sagrada"}
+                                </h3>
+                                <div className="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-[#D4AF37]/60"></div>
+                                <div className="absolute top-3 right-5 w-6 h-6 border-t-2 border-r-2 border-[#D4AF37]/60"></div>
+                                <div className="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-[#D4AF37]/60"></div>
+                                <div className="absolute bottom-3 right-5 w-6 h-6 border-b-2 border-r-2 border-[#D4AF37]/60"></div>
+                            </div>
+                            <p className="mt-12 text-[#D4AF37] font-bold uppercase tracking-widest text-sm animate-pulse drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] bg-black/50 px-6 py-2 rounded-full border border-[#D4AF37]/30">
+                                {lang === 'en' ? "Tap to open the scriptures" : "Toque para abrir as escrituras"}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="bible-card text-center animate-fadeIn w-full max-w-4xl mx-auto">
+                            <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-4">Illuminated Manuscript</p>
+                            <p className="text-zinc-400 font-sans-ui text-xs mb-8 uppercase tracking-widest">
+                                {lang === 'en' ? "Tap the glowing text to decode." : "Toque no texto brilhante para descodificar."}
+                            </p>
+                            <div className="text-3xl md:text-5xl font-serif-classic italic leading-relaxed text-zinc-200 mb-6 p-8 border border-[#D4AF37]/20 bg-black/60 shadow-inner rounded cursor-default">
+                                {renderVerse()}
+                            </div>
+                            {openKey && (
+                                <div className="davinci-sketch text-left flex gap-6 items-center">
+                                    <div><Icon name={glossary[openKey].icon} size={40} className="text-[#8B6508]" /></div>
+                                    <div className="z-10 relative">
+                                        <p className="font-sans-ui font-black text-sm uppercase tracking-widest text-[#5c3c08] mb-1">{t(glossary[openKey].title, lang)}</p>
+                                        <p className="font-serif-classic text-2xl font-bold text-[#3e2723] mb-3">"{t(glossary[openKey].en, lang)}"</p>
+                                        <p className="font-serif-classic italic text-lg leading-relaxed text-[#6d4c41]">{t(glossary[openKey].sketch, lang)}</p>
+                                    </div>
+                                    <div className="absolute right-[-10%] top-[-30%] w-[150px] h-[150px] opacity-[0.08] mix-blend-multiply flex items-center justify-center filter sepia contrast-150 pointer-events-none">
+                                        <Icon name={glossary[openKey].icon} size={130} />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const SandboxSlide = ({ s, lang }) => {
+            const [subj, setSubj] = useState(null);
+            const results = { "I": { verb: "catch", comp: "men." }, "You": { verb: "fish", comp: "every day." }, "He": { verb: "calls", comp: "Peter." } };
+            return (
+                <div className="text-center max-w-4xl animate-fadeIn w-full px-4 z-10 mx-auto">
+                    <Icon name="cubes" size={50} className="text-[#D4AF37] mb-6 drop-shadow-md" />
+                    <h2 className="text-2xl font-sans-ui font-black mb-10 text-[#D4AF37] uppercase tracking-[0.2em] drop-shadow-md">{t(s.title, lang)}</h2>
+                    <div className="flex justify-center gap-6 mb-12 flex-wrap">
+                        {["I", "You", "He"].map(sub => (
+                            <button key={sub} onClick={() => setSubj(sub)} className="bg-[#061524]/80 border-2 border-[#0c2c4d] text-white font-bold px-10 py-5 rounded hover:border-[#D4AF37] transition-all shadow-lg text-xl tracking-wider hover:scale-105">{sub}</button>
+                        ))}
+                    </div>
+                    <div className="bible-card flex items-center justify-center min-h-[250px] !p-8">
+                        {subj ? (
+                            <p className="text-5xl font-serif-classic italic text-white animate-fadeIn drop-shadow-lg">{subj} <span className="text-[#D4AF37] font-bold">{results[subj].verb}</span> {results[subj].comp}</p>
+                        ) : (
+                            <p className="text-3xl text-zinc-600 font-serif-classic italic">{lang === 'en' ? 'Select a subject...' : 'Selecione um sujeito...'}</p>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const DiscussionSlide = ({ s, lang }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-8 animate-fadeIn z-10 text-center">
+                <Icon name={s.icon || "comments"} size={60} className="text-[#D4AF37] mb-8 opacity-80 drop-shadow-[0_0_15px_rgba(212,175,55,0.5)]" />
+                <h2 className="text-2xl font-sans-ui font-black mb-6 text-[#D4AF37] uppercase tracking-[0.2em]">{t(s.title, lang)}</h2>
+                <p className="text-3xl md:text-5xl text-white font-serif-classic italic leading-relaxed mb-12">"{t(s.question, lang)}"</p>
+                <div className="bg-[#02060a]/80 border border-[#1a3c61]/50 p-8 w-full max-w-2xl text-left backdrop-blur-md rounded shadow-inner">
+                    <p className="text-[#D4AF37] font-bold uppercase tracking-widest text-[10px] mb-4 flex items-center gap-2"><Icon name="lightbulb" size={14}/> {lang === 'en' ? 'Speaking Starters (A1)' : 'Para Iniciar a Conversa (A1)'}</p>
+                    <div className="space-y-3">
+                        {t(s.hint, lang).split('/').map((h, i) => (
+                            <p key={i} className="text-lg text-zinc-300 font-sans-ui font-light border-l-2 border-[#1a3c61] pl-4 py-1 hover:border-[#D4AF37] transition-colors cursor-default">"{h.trim()}"</p>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        const WritingSlide = ({ s, lang }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-8 animate-fadeIn z-10 text-center">
+                <Icon name="feather-pointed" size={50} className="text-[#D4AF37] mb-8 opacity-80" />
+                <h2 className="text-3xl font-sans-ui font-black mb-8 text-white uppercase tracking-widest">{t(s.title, lang)}</h2>
+                <p className="text-2xl text-zinc-300 font-serif-classic italic leading-relaxed mb-8">{t(s.sub, lang)}</p>
+                <div className="bg-[#02060a]/80 border border-[#1a3c61]/50 p-8 w-full text-left rounded shadow-xl">
+                    <p className="text-[#D4AF37] font-bold uppercase tracking-widest text-xs mb-4">Prompt</p>
+                    <p className="text-2xl text-zinc-200 font-serif-classic italic">{t(s.prompt, lang)}</p>
+                </div>
+            </div>
+        );
+
+        const PrayerRoom = ({ lang }) => {
+            const [recording, setRecording] = useState(false);
+            const [recorded, setRecorded] = useState(false);
+            const [progress, setProgress] = useState(0);
+
+            useEffect(() => {
+                let interval;
+                if (recording) { interval = setInterval(() => { setProgress(p => { if (p >= 100) { setRecording(false); setRecorded(true); return 100; } return p + 2; }); }, 100); }
+                return () => clearInterval(interval);
+            }, [recording]);
+
+            const statusText = recording ? (lang === 'en' ? "Recording..." : "A gravar...") : recorded ? (lang === 'en' ? "Prayer Sent" : "Oração Enviada") : (lang === 'en' ? "Tap to Record" : "Toque para Gravar");
+
+            return (
+                <div className="bible-card text-center animate-fadeIn mx-auto z-10 max-w-3xl">
+                    <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-4">The Prayer Room</p>
+                    <h2 className="text-5xl font-serif-classic italic text-white mb-6">Speak Life</h2>
+                    <p className="text-zinc-400 font-sans-ui text-base mb-10">{lang === 'en' ? "Read the prayer aloud. Practice Present Simple." : "Leia a oração em voz alta. Pratique Present Simple."}</p>
+                    <div className="bg-[#02060a] border border-[#1a3c61] p-8 md:p-12 mb-10 rounded shadow-inner">
+                        <p className="text-3xl md:text-4xl font-serif-classic italic text-zinc-200 leading-relaxed">
+                            "Lord, You <span className="text-[#D4AF37] font-bold">call</span> me.<br/><br/>
+                            I <span className="text-[#D4AF37] font-bold">follow</span> You.<br/><br/>
+                            I <span className="text-[#D4AF37] font-bold">do not</span> fear.<br/><br/>
+                            Amen."
+                        </p>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <button onClick={() => { if(!recorded && !recording){ setRecording(true); setProgress(0); } }} disabled={recorded}
+                            className={`w-24 h-24 rounded-full flex items-center justify-center transition-all ${recording ? 'bg-red-900 text-red-500 animate-pulse shadow-[0_0_40px_rgba(220,38,38,0.6)]' : recorded ? 'bg-[#0c2c4d] text-[#8ba8cc] border border-[#8ba8cc] shadow-[0_0_20px_rgba(139,168,204,0.3)]' : 'bg-black border border-[#D4AF37] text-[#D4AF37] hover:bg-[#061524] hover:scale-105 shadow-[0_0_15px_rgba(212,175,55,0.3)]'}`}>
+                            <Icon name={recorded ? "check" : "microphone-lines"} size={40} />
+                        </button>
+                        {recording && (<div className="w-56 h-2 bg-zinc-800 mt-6 rounded-full overflow-hidden border border-zinc-700"><div className="h-full bg-gradient-to-r from-red-600 to-red-400 transition-all" style={{width: `${progress}%`}}></div></div>)}
+                        <p className="mt-6 text-sm font-bold uppercase tracking-widest text-[#D4AF37]">{statusText}</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const EndSlide = ({ lang }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto text-center p-8 animate-fadeIn z-10">
+                <Icon name="ship" size={80} className="text-[#D4AF37] mb-8 opacity-90 drop-shadow-[0_0_30px_rgba(212,175,55,1)] animate-pulse" />
+                <h1 className="text-5xl md:text-7xl font-serif-classic italic mb-6 text-white tracking-tight drop-shadow-lg">The net is full.</h1>
+                <p className="text-[#8ba8cc] font-sans-ui text-sm font-bold tracking-[0.3em] uppercase mb-12">{lang === 'en' ? "Follow the call." : "Segue o chamamento."}</p>
+                <button className="btn-gold px-12 py-4 text-sm" onClick={() => window.location.reload()}>{lang === 'en' ? 'Return to the shore' : 'Voltar à Margem'}</button>
+            </div>
+        );
+
+        const SLIDES_DATA = [
+            { type: "cover", title: { en: "The Net", pt: "A Rede" }, subtitle: { en: "The Call of Peter", pt: "O Chamado de Pedro" }, level: "A1 (Beginner)", grammar: "Present Simple" }, // 0
+            { type: "guide", title: { en: "Teacher's Guide", pt: "Guia do Professor" }, content: { en: "Welcome to Lesson 2: The Net. We explore the calling of the fishermen on the Sea of Galilee. Students will learn the Present Simple (routines/actions: I fish, He calls) and basic ocean vocabulary.", pt: "Bem-vindo à Aula 2: A Rede. Exploramos o chamado dos pescadores no Mar da Galileia. Os alunos aprendem o Present Simple (rotinas: I fish, He calls) e vocabulário do oceano." } }, // 1
+            { type: "discussion", icon: "sun", title: { en: "Morning Routine", pt: "Rotina Matinal" }, question: { en: "What do you do every morning?", pt: "O que fazes todas as manhãs?" }, hint: { en: "I wake up and I... / I eat... / I work at...", pt: "Eu acordo e... / Eu como... / Eu trabalho em..." } }, // 2
+            { type: "lexicon", title: { en: "Professions", pt: "Profissões" }, words: [ { word: "Fisherman", emoji: "🎣", meaning: { en: "He catches fish", pt: "Pescador" } }, { word: "Teacher", emoji: "📖", meaning: { en: "He teaches people", pt: "Professor (Rabi)" } }, { word: "Student", emoji: "🧑‍🎓", meaning: { en: "He learns", pt: "Estudante (Discípulo)" } } ] }, // 3
+            { type: "reader", chapter: 1, title: { en: "The Fishermen", pt: "Os Pescadores" }, chunks: [ { en: "Peter is a fisherman.", pt: "Pedro é um pescador." }, { en: "He works on the sea.", pt: "Ele trabalha no mar." }, { en: "He fishes all night.", pt: "Ele pesca toda a noite." } ] }, // 4
+            { type: "grammar", title: { en: "Present Simple (I / You)", pt: "Presente Simples (I / You)" }, subtitle: { en: "Talking about routines.", pt: "Falar sobre rotinas." }, rules: [ { enPrefix: "I", enVerb: "work", ptTranslation: "(Eu trabalho)", enExample: "I work on the sea." }, { enPrefix: "You", enVerb: "fish", ptTranslation: "(Tu pescas)", enExample: "You fish all night." } ] }, // 5
+            { type: "grammar", title: { en: "Present Simple (He / She)", pt: "Presente Simples (He / She)" }, subtitle: { en: "Add 's' or 'es' for one person.", pt: "Adicionar 's' ou 'es' para uma pessoa." }, rules: [ { enPrefix: "He", enVerb: "works", ptTranslation: "(Ele trabalha)", enExample: "He works on the sea." }, { enPrefix: "She", enVerb: "fishes", ptTranslation: "(Ela pesca)", enExample: "She fishes all night." } ] }, // 6
+            { type: "castnet", title: { en: "Cast The Net", pt: "Lançar A Rede" }, instruction: { en: "Click the net with the correct verb when the fish is near.", pt: "Clica na rede com o verbo correto quando o peixe estiver perto." }, subject: "Peter", verbs: ["work", "works", "working"], correctVerb: "works", object: "hard." }, // 7
+            { type: "lexicon", title: { en: "Sea Words", pt: "Palavras do Mar" }, words: [ { word: "Boat", icon: "ship", meaning: { en: "A small ship", pt: "Barco" } }, { word: "Net", icon: "network-wired", meaning: { en: "Used to catch fish", pt: "Rede" } }, { word: "Fish", icon: "fish", meaning: { en: "Animal in the sea", pt: "Peixe" } } ] }, // 8
+            { type: "reader", chapter: 2, title: { en: "The Empty Net", pt: "A Rede Vazia" }, chunks: [ { en: "They wash the nets.", pt: "Eles lavam as redes." }, { en: "They have no fish.", pt: "Eles não têm peixes." }, { en: "Jesus comes to the boat.", pt: "Jesus vem até ao barco." } ] }, // 9
+            { type: "castnet", title: { en: "Cast The Net", pt: "Lançar A Rede" }, instruction: { en: "Click the net with the correct verb when the fish is near.", pt: "Clica na rede com o verbo correto quando o peixe estiver perto." }, subject: "They", verbs: ["wash", "washes", "washing"], correctVerb: "wash", object: "the nets." }, // 10
+            { type: "discussion", icon: "face-surprise", title: { en: "Surprises", pt: "Surpresas" }, question: { en: "Peter works hard but has no fish. Do you work hard sometimes with no results?", pt: "Pedro trabalha muito mas não tem peixes. Trabalhas muito às vezes sem resultados?" }, hint: { en: "Yes, I study hard but... / Sometimes I try to... but I fail.", pt: "Sim, eu estudo muito mas... / Às vezes tento... mas falho." } }, // 11
+            { type: "lexicon", title: { en: "Actions", pt: "Ações" }, words: [ { word: "Catch", emoji: "🖐️", meaning: { en: "To get or hold", pt: "Apanhar" } }, { word: "Follow", emoji: "🚶", meaning: { en: "To go behind someone", pt: "Seguir" } }, { word: "Leave", emoji: "👋", meaning: { en: "To go away", pt: "Deixar / Partir" } } ] }, // 12
+            { type: "reader", chapter: 3, title: { en: "The Miracle", pt: "O Milagre" }, chunks: [ { en: "Jesus says: Cast the net.", pt: "Jesus diz: Lançai a rede." }, { en: "Peter listens.", pt: "Pedro ouve." }, { en: "They catch many fish.", pt: "Eles apanham muitos peixes." } ] }, // 13
+            { type: "grammar", title: { en: "Negative (Don't / Doesn't)", pt: "Negativa (Don't / Doesn't)" }, subtitle: { en: "Saying NO in the Present.", pt: "Dizer NÃO no Presente." }, rules: [ { enPrefix: "I / You", enVerb: "don't fish", ptTranslation: "(Eu/Tu não pesco)", enExample: "I don't fish in the morning." }, { enPrefix: "He", enVerb: "doesn't fish", ptTranslation: "(Ele não pesca)", enExample: "He doesn't fish in the morning." } ] }, // 14
+            { type: "castnet", title: { en: "Cast The Net", pt: "Lançar A Rede" }, instruction: { en: "Click the net with the correct verb.", pt: "Clica na rede com o verbo correto." }, subject: "He", verbs: ["don't listen", "doesn't listen", "not listen"], correctVerb: "doesn't listen", object: "to the noise." }, // 15
+            { type: "illuminated" }, // 16. THE ILLUMINATED BIBLE
+            { type: "discussion", icon: "person-walking-arrow-right", title: { en: "Following", pt: "Seguindo" }, question: { en: "Jesus calls them. They leave the boats. Would you leave your job for Jesus?", pt: "Jesus chama-os. Eles deixam os barcos. Deixarias o teu trabalho por Jesus?" }, hint: { en: "It is hard to leave... / I think I would follow Him because...", pt: "É difícil deixar... / Eu acho que O seguiria porque..." } }, // 17
+            { type: "reader", chapter: 5, title: { en: "A New Life", pt: "Uma Nova Vida" }, chunks: [ { en: "Peter leaves the net.", pt: "Pedro deixa a rede." }, { en: "He doesn't fish for fish.", pt: "Ele não pesca peixes." }, { en: "He follows the King.", pt: "Ele segue o Rei." } ] }, // 18
+            { type: "sandbox", title: { en: "Grammar Builder", pt: "Construtor de Gramática" } }, // 19
+            { type: "discussion", icon: "heart", title: { en: "Your Net", pt: "A Tua Rede" }, question: { en: "Peter's net was his work and comfort. What is your 'net'?", pt: "A rede de Pedro era o seu trabalho e conforto. Qual é a tua 'rede'?" }, hint: { en: "My net is my phone. / My net is my safe routine.", pt: "A minha rede é o meu telemóvel. / A minha rede é a minha rotina segura." } }, // 20
+            { type: "writing", title: { en: "The Scribe's Journal", pt: "O Diário do Escriba" }, sub: { en: "Write about your daily routine.", pt: "Escreve sobre a tua rotina diária." }, prompt: { en: "I wake up and I... (Use Present Simple).", pt: "Eu acordo e eu... (Usa o Presente Simples)." } }, // 21
+            { type: "writing", title: { en: "The Scribe's Journal", pt: "O Diário do Escriba" }, sub: { en: "Write about what Jesus does.", pt: "Escreve sobre o que Jesus faz." }, prompt: { en: "Jesus loves... Jesus calls... (Use 's' for He).", pt: "Jesus ama... Jesus chama... (Usa 's' para Ele)." } }, // 22
+            { type: "prayer" }, // 23
+            { type: "end" } // 24 (Is 25 length counting 0)
+        ];
+
+        function App() {
+            const [slideIdx, setSlideIdx] = useState(0);
+            const [lang, setLang] = useState('en');
+            const [isFs, setIsFs] = useState(false);
+
+            useEffect(() => {
+                const handleFsChange = () => setIsFs(!!document.fullscreenElement);
+                document.addEventListener('fullscreenchange', handleFsChange);
+                return () => document.removeEventListener('fullscreenchange', handleFsChange);
+            }, []);
+
+            const toggleFs = async () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+                    } else {
+                        if (document.exitFullscreen) await document.exitFullscreen();
+                    }
+                } catch (e) { console.warn("Fullscreen issue:", e); }
+            };
+
+            const toggleLang = () => setLang(l => l === 'en' ? 'pt' : 'en');
+            const next = () => { if (slideIdx < SLIDES_DATA.length - 1) setSlideIdx(s => s + 1); };
+            const prev = () => { if (slideIdx > 0) setSlideIdx(s => s - 1); };
+
+            const current = SLIDES_DATA[slideIdx];
+
+            const renderSlide = () => {
+                switch (current.type) {
+                    case "cover": return <CoverSlide s={current} lang={lang} next={next} />;
+                    case "guide": return <GuideSlide s={current} lang={lang} />;
+                    case "lexicon": return <LexiconSlide s={current} lang={lang} />;
+                    case "reader": return <ReaderSlide s={current} lang={lang} />;
+                    case "grammar": return <GrammarSlide s={current} lang={lang} />;
+                    case "castnet": return <CastTheNetSlide key={slideIdx} s={current} lang={lang} nextStep={next} />;
+                    case "discussion": return <DiscussionSlide s={current} lang={lang} />;
+                    case "sandbox": return <SandboxSlide s={current} lang={lang} />;
+                    case "writing": return <WritingSlide s={current} lang={lang} />;
+                    case "illuminated": return <IlluminatedText lang={lang} />;
+                    case "prayer": return <PrayerRoom lang={lang} />;
+                    case "end": return <EndSlide lang={lang} />;
+                    default: return <div className="text-white text-2xl z-10">Slide not found.</div>;
+                }
+            };
+
+            return (
+                <div className="w-full h-screen relative flex flex-col font-sans-ui selection:bg-[#D4AF37]/40 selection:text-white bg-[#02060a]">
+                    {/* Visual Layer */}
+                    <div className="water-texture"></div>
+                    <div className="sun-glow"></div>
+                    <div className="gilded-edges gilded-edge-left"></div>
+                    <div className="gilded-edges gilded-edge-right"></div>
+                    <div className="gold-foil-frame"></div>
+                    <div className="bookmark-ribbon"></div>
+                    
+                    <TeacherTools lang={lang} toggleLang={toggleLang} isFs={isFs} toggleFs={toggleFs} />
+
+                    <div className="flex-1 relative z-10 w-full h-full overflow-y-auto safe-scroll-container">
+                        <div className="safe-scroll-content">
+                            {renderSlide()}
+                        </div>
+                    </div>
+
+                    {/* Navigation Footer */}
+                    {slideIdx > 0 && current.type !== 'end' && (
+                        <div className="z-50 w-full p-6 absolute bottom-0 flex flex-col items-center bg-gradient-to-t from-[#02060a] via-[#02060a]/90 to-transparent">
+                            <div className="max-w-5xl w-full flex justify-between items-center relative">
+                                <button onClick={prev} disabled={slideIdx === 0} className="text-[#8ba8cc] hover:text-[#D4AF37] font-bold text-xs uppercase tracking-widest disabled:opacity-30 transition-colors flex items-center gap-2 drop-shadow-md">
+                                    <Icon name="chevron-left" size={14} /> {lang === 'en' ? 'Back' : 'Anterior'}
+                                </button>
+                                
+                                <div className="absolute left-1/2 transform -translate-x-1/2 text-[#D4AF37] font-bold tracking-[0.3em] text-[10px] uppercase hidden sm:block opacity-70">
+                                    {lang === 'en' ? 'PAGE' : 'PÁGINA'} {slideIdx + 1} {lang === 'en' ? 'OF' : 'DE'} {SLIDES_DATA.length}
+                                </div>
+
+                                <button onClick={next} disabled={slideIdx === SLIDES_DATA.length - 1} className="text-[#8ba8cc] hover:text-[#D4AF37] font-bold text-xs uppercase tracking-widest disabled:opacity-30 transition-colors flex items-center gap-2 drop-shadow-md">
+                                    {lang === 'en' ? 'Next' : 'Próximo'} <Icon name="chevron-right" size={14} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        
+        const rootElement = document.getElementById('root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<App />);
+    </script>
+</body>
+</html>
